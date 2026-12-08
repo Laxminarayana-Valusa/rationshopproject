@@ -1,5 +1,4 @@
 
-
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
@@ -9,14 +8,31 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class App {
         public static void main(String[] args) throws InterruptedException, IOException {
-                WebDriver driver = new ChromeDriver();
-                driver.manage().window().maximize();
+                // WebDriver driver = new ChromeDriver();
+                // driver.manage().window().maximize();
+
+                // NEW CODE (Runs silently in the background):
+                ChromeOptions options = new ChromeOptions();
+                options.addArguments("--headless=new");
+                options.addArguments("--window-size=1920,1080");
+                options.addArguments("--disable-gpu");
+
+                // Optional: Skip loading images to make each shop page load ~2x faster
+                java.util.Map<String, Object> prefs = new java.util.HashMap<>();
+                prefs.put("profile.managed_default_content_settings.images", 2);
+                options.setExperimentalOption("prefs", prefs);
+
+                WebDriver driver = new ChromeDriver(options);
 
                 driver.get("https://epds.telangana.gov.in/FoodSecurityAct");
 
@@ -25,8 +41,14 @@ public class App {
                 // "Click here to login again")))
                 // .click();
 
-                java.io.PrintWriter csvWriter = new java.io.PrintWriter(
-                                new java.io.FileWriter("ration_card_matches.csv", true));
+                int runNumber = 1;
+                java.io.File csvFile;
+                while (!(csvFile = new java.io.File("ration_card_matches_" + runNumber + ".csv")).createNewFile()) {
+                        runNumber++;
+                }
+                java.io.PrintWriter csvWriter = new java.io.PrintWriter(new java.io.FileWriter(csvFile, true));
+                System.out.println("Saving results to: " + csvFile.getName());
+
                 csvWriter.println(
                                 "District,Office,ShopNumber,SNo,ReferenceNo,RationCardNo,CardTypeId,HeadOfFamily,HouseNo,Units,GasCylinders,ApprovedDate,CardPoolType");
 
