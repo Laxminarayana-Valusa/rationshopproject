@@ -1,3 +1,0 @@
-OFFICE_FAILED | Ranga Reddy | Saroornagar
-OFFICE_FAILED | Hanumakonda | Khilla Warangal
-OFFICE_FAILED | Hanumakonda | Warangal Urban
